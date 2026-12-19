@@ -6,15 +6,19 @@
 
 ## 界面截图（实机 1280×720）
 
-| 默认页 · 等待投屏 | 设置页 |
+| 01 默认页 · 等待投屏 | 05 设置页 |
 |---|---|
 | ![等待投屏](docs/screenshots/airplay-idle.png) | ![设置](docs/screenshots/airplay-settings.png) |
 
-设计稿（毛玻璃 5 屏设计）：
+各界面设计稿（`ui-mockup` 毛玻璃 5 屏设计，02 音乐 / 03 视频 / 04 镜像 / 05 设置）：
 
-| 02 音乐页 | 04 镜像页 | 05 设置页 |
-|---|---|---|
-| ![02](docs/screenshots/design-02-music.png) | ![04](docs/screenshots/design-04-mirror.png) | ![05](docs/screenshots/design-05-settings.png) |
+| 02 音乐播放页 | 03 视频播放页 |
+|---|---|
+| ![02 音乐](docs/screenshots/design-02-music.png) | ![03 视频](docs/screenshots/design-03-video.png) |
+
+| 04 屏幕镜像页 | 05 设置页 |
+|---|---|
+| ![04 镜像](docs/screenshots/design-04-mirror.png) | ![05 设置](docs/screenshots/design-05-settings.png) |
 
 ## 界面与功能（本定制版）
 
