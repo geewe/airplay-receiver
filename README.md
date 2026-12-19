@@ -1,3 +1,61 @@
+# AirPlay Receiver — tvOS 中文 UI 定制版（Android TV 盒子）
+
+> 基于开源项目 [jqssun/android-airplay-server](https://github.com/jqssun/android-airplay-server)（UxPlay 内核，**GPLv3**）的电视盒子定制版：**只重写 UI / 主题 / 中文文案**，协议引擎（`service/`、`renderer/`、`bridge/`、`jniLibs/*.so`）保持上游。当前版本号 `v0.0.37`（包名 `io.github.jqssun.airplay`）。
+
+把 Android 电视盒子变成 **AirPlay 2 接收器**：支持 iPhone / iPad / Mac 的**屏幕镜像**、**音频推送**（含封面、歌词行标题、进度）与 **AirPlay 视频**。
+
+## 界面截图（实机 1280×720）
+
+| 默认页 · 等待投屏 | 设置页 |
+|---|---|
+| ![等待投屏](docs/screenshots/airplay-idle.png) | ![设置](docs/screenshots/airplay-settings.png) |
+
+设计稿（毛玻璃 5 屏设计）：
+
+| 02 音乐页 | 04 镜像页 | 05 设置页 |
+|---|---|---|
+| ![02](docs/screenshots/design-02-music.png) | ![04](docs/screenshots/design-04-mirror.png) | ![05](docs/screenshots/design-05-settings.png) |
+
+## 界面与功能（本定制版）
+
+- **Compose 毛玻璃 tvOS 风 UI**，按 1280×720 设计像素等比适配（`CompositionLocalProvider(LocalDensity provides Density(swPx/1280f, fontScale=1f))`）：
+  - **01 等待投屏（默认页）**：玻璃占位封面 + 「等待投屏」标题 + 说明 + 功能 pill + 置灰进度/控制键；确定键打开设置
+  - **02 音乐播放页**：封面 + NOW PLAYING + 歌词标题（独立小组件 `TvTrackTitle`，单行固定高度、长句自动缩字号）+ `歌手 · 专辑` + `来自 iPhone · 音乐` pill + 渐变进度条 `mm:ss / -mm:ss` + 五键控制 + 底部按键提示
+  - **03 AirPlay 视频**：全屏视频 + 控制条（沿用并换肤）
+  - **04 屏幕镜像页**：预览卡（LIVE 标 / PiP / 全屏按钮）+ 设备信息 + 延迟/分辨率/已连接时长统计卡 + 红色「停止镜像」+ 底部提示（默认不自动全屏，`AUTO_FULLSCREEN` 默认 false）
+  - **05 设置页**：AirPlay 接收开关、服务状态、设备名称、开机自动启动、连接的设备、使用帮助
+- **性能优化**：iPhone 汽水音乐等 App 把每句歌词作为 `title` 元数据频繁推送 → 服务端 `onMetadata/onProgress` title-only 更新直接跳过 MediaSession/通知/DACP 重建，其余重活（`mediaSession.setMetadata`、带大图 `notify`、`refresh`）用主线程 `postDelayed` 合并；`onCoverArt` 解码移出 native 线程
+- **与设置 App（`geewe/apple-tv-settings`）联动**：
+  - `ControlReceiver`：`CONTROL_START` / `CONTROL_STOP` / `CONTROL_SET_NAME`（受 `android.permission.DUMP` 保护）
+  - 只读 `StatusProvider`：`content://io.github.jqssun.airplay.status`（列 `json`：`running / connections / serverName / title / artist / album / playing / audioOnly / mirroring / videoPlayback / port`）
+  - `SettingsReceiver` 广播设置；`BootReceiver` 开机自启（`boot_auto_start` 默认 true）
+- 上游特性全部保留：H.264/H.265 镜像、AAC-ELD/LC + ALAC 音频、HLS 视频、PiP、PIN 码、调试信息、媒体通知等
+
+## 构建
+
+```bash
+./build_apk.sh
+# 输出 TvBoxAirPlayReceiver.apk（约 8.3MB）
+```
+
+- 工具链：Gradle 9.8.1 + AGP 9.4.1，`compileSdk/targetSdk = 36`（SDK 只有 android-36 时需用 36 常量替代 `ACCESS_LOCAL_NETWORK` / `CINNAMON_BUN`）
+- 本机系统代理 `192.168.2.24:7890` 会让 dl.google.com 超时 → `gradle.properties` 已设 `systemProp.http.nonProxyHosts=*`
+- native 子模块为空：`app/src/main/jniLibs/armeabi-v7a/*.so` 为上游预编译库（已随仓库提供），并已移除 CMake 配置
+- 签名：需使用与设备上已装版本一致的 keystore（仓库不含 `.jks`）；换签名需先 `pm uninstall` 再装，然后广播 `SettingsReceiver` 恢复 `server_name`
+
+## 下载
+
+- **APK**：见本仓库 [Releases](../../releases)（`TvBoxAirPlayReceiver.apk`，v0.0.37）
+- 配套设置 App：[geewe/apple-tv-settings](https://github.com/geewe/apple-tv-settings)
+
+## 许可
+
+本项目继承上游 **GPL-3.0** 许可（见 [LICENSE](LICENSE)），内核为 [UxPlay](https://github.com/FDH2/UxPlay)。修改/再分发请遵守 GPLv3。
+
+---
+
+## 上游原始 README（jqssun/android-airplay-server）
+
 # AirPlay Receiver for Android
 
 [![Stars](https://img.shields.io/github/stars/jqssun/android-airplay-server)](https://github.com/jqssun/android-airplay-server)
